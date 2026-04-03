@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luben-AI | Research</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="logo.png" alt="Luben-AI Logo" class="logo-img">
+                </a>
+                <a href="index.html" class="logo-text">
+                    <span>Luben</span>AI
+                </a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="ly-circuit.html">LY-Circuit</a></li>
+                <li><a href="research.html" class="active">Research</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="ly_circuit_gold_crimson.html">3D DNA Core</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <h1><i class="fas fa-flask"></i> Scientific Research</h1>
+            <p>In-silico modeling, real data validation, and AI-driven predictions</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="info-card" style="margin-bottom:2rem;">
+            <h3>📊 Data Sources</h3>
+            <ul style="margin-top:1rem; list-style:none;">
+                <li><i class="fas fa-database"></i> <strong>Pima Indians Diabetes Dataset</strong> – 768 patients (NIH)</li>
+                <li><i class="fas fa-chart-line"></i> <strong>HOMA-IR</strong> – validated insulin resistance index (Matthews et al., 1985)</li>
+                <li><i class="fas fa-calculator"></i> <strong>Hill Equation</strong> – standard pharmacodynamic model</li>
+                <li><i class="fas fa-tablets"></i> <strong>GLP-1 agonists</strong> – comparator data from LEADER and SUSTAIN trials</li>
+            </ul>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <i class="fas fa-microchip"></i>
+                <h3>AND Gate Logic</h3>
+                <p>LY-Circuit activates only when both conditions are met:<br>
+                <strong>Glucose > 140 mg/dL</strong> AND <strong>HOMA-IR > 3.0</strong>.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Dose-Response Curve</h3>
+                <p>Hill equation parameters: Vmax = 100%, EC50 = 180 mg/dL, n = 4.<br>
+                Response increases steeply around the threshold.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Safety Features</h3>
+                <p>Zero-baseline activity (no response at glucose < 140), ABA antidote for emergency deactivation.</p>
+            </div>
+        </div>
+
+        <div class="info-card" style="margin-top:2rem;">
+            <h3>📈 Real Patient Data (Pima Indians)</h3>
+            <p>From 768 patients, only <strong>1.7% (13 patients)</strong> met the activation criteria (glucose > 140, HOMA-IR > 3.0). Their average glucose was 197 mg/dL, and their estimated response was <strong>73.2%</strong>.</p>
+            <p><strong>Conclusion:</strong> LY-Circuit is highly selective, targeting only severe insulin resistance cases with strong predicted efficacy.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Luben-AI | Researcher: Lubanah Younes</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

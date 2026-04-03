@@ -1,0 +1,51 @@
+Drug,Interaction_Risk,Risk_Level,Mechanism
+Metformin,0,None,No known interaction
+Insulin,0,None,No known interaction
+Glipizide,0,None,No known interaction
+Sitagliptin,0,None,No known interaction
+Liraglutide,0,None,No known interaction
+Semaglutide,0,None,No known interaction
+Empagliflozin,0,None,No known interaction
+Dapagliflozin,0,None,No known interaction
+Pioglitazone,0,None,No known interaction
+Rosiglitazone,0,None,No known interaction
+Acarbose,0,None,No known interaction
+Repaglinide,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Nateglinide,0,None,No known interaction
+Atorvastatin,0,None,No known interaction
+Simvastatin,0,None,No known interaction
+Rosuvastatin,0,None,No known interaction
+Lisinopril,0,None,No known interaction
+Losartan,0,None,No known interaction
+Amlodipine,0,None,No known interaction
+Hydrochlorothiazide,0,None,No known interaction
+Furosemide,0,None,No known interaction
+Metoprolol,0,None,No known interaction
+Carvedilol,0,None,No known interaction
+Aspirin,0,None,No known interaction
+Clopidogrel,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Warfarin,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Apixaban,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Levothyroxine,0,None,No known interaction
+Omeprazole,0,None,No known interaction
+Pantoprazole,0,None,No known interaction
+Cetirizine,0,None,No known interaction
+Loratadine,0,None,No known interaction
+Paracetamol,0,None,No known interaction
+Ibuprofen,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Naproxen,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Prednisone,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Dexamethasone,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Amoxicillin,0,None,No known interaction
+Azithromycin,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Ciprofloxacin,0,None,No known interaction
+Doxycycline,0,None,No known interaction
+Fluconazole,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Metronidazole,0,None,No known interaction
+Acyclovir,1,Theoretical,Potential CYP3A4 competition (theoretical)
+Gabapentin,0,None,No known interaction
+Pregabalin,0,None,No known interaction
+Tramadol,0,None,No known interaction
+Sertraline,0,None,No known interaction
+Fluoxetine,0,None,No known interaction
+Escitalopram,0,None,No known interaction

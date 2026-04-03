@@ -1,0 +1,9 @@
+_Archive_Old/
+Images/Version_2/
+Images/Version_3/
+LY_Circuit_FULL_REAL_DATA/
+LY_Circuit_InSilico_Complete/
+*.pyc
+__pycache__/
+node_modules/
+.env

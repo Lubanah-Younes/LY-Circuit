@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LY-Circuit - 3D DNA Visualization</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0,0,0,0.6);
+            padding: 10px 20px;
+            border-radius: 8px;
+            pointer-events: none;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            font-size: 14px;
+        }
+        .controls-note {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: rgba(255,255,255,0.5);
+            background: rgba(0,0,0,0.4);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            pointer-events: none;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h2>🧬 LY-Circuit | 3D DNA Logic Gate</h2>
+        <p>Interactive visualization of the synthetic DNA circuit</p>
+    </div>
+    <div class="controls-note">
+        🖱️ Drag to rotate | Right-click to pan | Scroll to zoom
+    </div>
+
+    <!-- Import Three.js core and add-ons -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // --- Setup Scene, Camera, Renderers ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050510); // Dark space-like background
+        scene.fog = new THREE.FogExp2(0x050510, 0.003); // subtle fog
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 4, 8);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true; // enable shadows
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        // CSS2 renderer for text labels
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
+
+        // --- Controls ---
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.rotateSpeed = 1.0;
+        controls.zoomSpeed = 1.2;
+        controls.panSpeed = 0.8;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+
+        // --- Lighting ---
+        // Ambient light
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        // Main directional light
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1);
+        mainLight.position.set(2, 5, 3);
+        mainLight.castShadow = true;
+        mainLight.receiveShadow = false;
+        scene.add(mainLight);
+        // Fill light from below
+        const fillLight = new THREE.PointLight(0x4466cc, 0.5);
+        fillLight.position.set(0, -2, 0);
+        scene.add(fillLight);
+        // Back rim light (purple)
+        const rimLight = new THREE.PointLight(0xaa44ff, 0.6);
+        rimLight.position.set(-2, 1, -3);
+        scene.add(rimLight);
+        // Blue accent light
+        const blueLight = new THREE.PointLight(0x2288ff, 0.5);
+        blueLight.position.set(2, 1, 2);
+        scene.add(blueLight);
+
+        // Optional: helper grid (semi-transparent)
+        const gridHelper = new THREE.GridHelper(20, 20, 0x88aaff, 0x335588);
+        gridHelper.position.y = -1.5;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.2;
+        scene.add(gridHelper);
+
+        // --- Create the DNA Double Helix ---
+        const group = new THREE.Group();
+        
+        const radius = 0.9;
+        const heightTotal = 4.5;
+        const turns = 2.5;
+        const segments = 180;
+        const colorStrand1 = 0x9C27B0; // purple
+        const colorStrand2 = 0x1E88E5; // blue
+        const sphereMaterial = new THREE.MeshStandardMaterial({ color: 0xffaa66, emissive: 0x442200, roughness: 0.3, metalness: 0.7 });
+        const barMaterial = new THREE.MeshStandardMaterial({ color: 0xdd88ff, emissive: 0x331144, roughness: 0.4 });
+        
+        const points1 = [];
+        const points2 = [];
+        
+        for (let i = 0; i <= segments; i++) {
+            const t = i / segments; // 0 to 1
+            const angle = t * Math.PI * 2 * turns;
+            const y = (t - 0.5) * heightTotal;
+            const x1 = radius * Math.cos(angle);
+            const z1 = radius * Math.sin(angle);
+            const x2 = radius * Math.cos(angle + Math.PI);
+            const z2 = radius * Math.sin(angle + Math.PI);
+            points1.push(new THREE.Vector3(x1, y, z1));
+            points2.push(new THREE.Vector3(x2, y, z2));
+        }
+        
+        // Create tube geometries for strands
+        const tubeGeometry1 = new THREE.TubeGeometry(
+            new THREE.CatmullRomCurve3(points1), 200, 0.12, 8, false
+        );
+        const tubeGeometry2 = new THREE.TubeGeometry(
+            new THREE.CatmullRomCurve3(points2), 200, 0.12, 8, false
+        );
+        
+        const materialStrand1 = new THREE.MeshStandardMaterial({ color: colorStrand1, emissive: 0x330066, roughness: 0.2, metalness: 0.8 });
+        const materialStrand2 = new THREE.MeshStandardMaterial({ color: colorStrand2, emissive: 0x004466, roughness: 0.2, metalness: 0.8 });
+        
+        const strand1 = new THREE.Mesh(tubeGeometry1, materialStrand1);
+        const strand2 = new THREE.Mesh(tubeGeometry2, materialStrand2);
+        group.add(strand1);
+        group.add(strand2);
+        
+        // Add spheres (nodes) at regular intervals and connecting bars
+        const step = 8;
+        for (let i = 0; i <= segments; i += step) {
+            const p1 = points1[i];
+            const p2 = points2[i];
+            // sphere at p1
+            const sphere1 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffaa77, emissive: 0x442200, roughness: 0.2 }));
+            sphere1.position.copy(p1);
+            group.add(sphere1);
+            // sphere at p2
+            const sphere2 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffaa77, emissive: 0x442200, roughness: 0.2 }));
+            sphere2.position.copy(p2);
+            group.add(sphere2);
+            
+            // connecting bar (rung)
+            const direction = new THREE.Vector3().subVectors(p2, p1);
+            const length = direction.length();
+            const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, length, 6), barMaterial);
+            cylinder.position.copy(p1.clone().add(p2).multiplyScalar(0.5));
+            cylinder.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), direction.clone().normalize());
+            group.add(cylinder);
+        }
+        
+        scene.add(group);
+        
+        // --- Add glowing particles around the DNA (nucleotide sparks) ---
+        const particleCount = 800;
+        const particleGeometry = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount; i++) {
+            // random positions in a cylinder around DNA
+            const angle = Math.random() * Math.PI * 2;
+            const r = 1.2 + Math.random() * 0.8;
+            const y = (Math.random() - 0.5) * 5.5;
+            const x = Math.cos(angle) * r;
+            const z = Math.sin(angle) * r;
+            particlePositions[i*3] = x;
+            particlePositions[i*3+1] = y;
+            particlePositions[i*3+2] = z;
+        }
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        const particleMaterial = new THREE.PointsMaterial({ color: 0xaa88ff, size: 0.04, transparent: true, blending: THREE.AdditiveBlending });
+        const particles = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(particles);
+        
+        // --- Add CSS2D text labels ---
+        function makeLabel(text, color, position, fontSize = '1rem') {
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.style.color = color;
+            div.style.fontSize = fontSize;
+            div.style.fontWeight = 'bold';
+            div.style.textShadow = '0 0 8px rgba(0,0,0,0.5)';
+            div.style.background = 'rgba(0,0,0,0.6)';
+            div.style.padding = '4px 12px';
+            div.style.borderRadius = '20px';
+            div.style.borderLeft = `3px solid ${color}`;
+            div.style.fontFamily = 'monospace';
+            div.style.backdropFilter = 'blur(4px)';
+            const label = new CSS2DObject(div);
+            label.position.copy(position);
+            return label;
+        }
+        
+        const labelTop = makeLabel('DNA Logic Circuit', '#CE93D8', new THREE.Vector3(0, 2.8, 0), '1.2rem');
+        const labelBottom = makeLabel('AND Gate Control', '#64B5F6', new THREE.Vector3(0, -2.5, 0), '1rem');
+        const labelLeft = makeLabel('Glucose Sensor', '#9C27B0', new THREE.Vector3(-1.8, 0.5, 1.2), '0.9rem');
+        const labelRight = makeLabel('Insulin Sensor', '#1E88E5', new THREE.Vector3(1.8, -0.2, 1.2), '0.9rem');
+        
+        scene.add(labelTop);
+        scene.add(labelBottom);
+        scene.add(labelLeft);
+        scene.add(labelRight);
+        
+        // --- Animated floating particles around the scene (sparkles) ---
+        const sparkleCount = 600;
+        const sparkleGeo = new THREE.BufferGeometry();
+        const sparklePositions = new Float32Array(sparkleCount * 3);
+        for (let i = 0; i < sparkleCount; i++) {
+            sparklePositions[i*3] = (Math.random() - 0.5) * 18;
+            sparklePositions[i*3+1] = (Math.random() - 0.5) * 12;
+            sparklePositions[i*3+2] = (Math.random() - 0.5) * 15 - 5;
+        }
+        sparkleGeo.setAttribute('position', new THREE.BufferAttribute(sparklePositions, 3));
+        const sparkleMat = new THREE.PointsMaterial({ color: 0xffaa88, size: 0.03, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending });
+        const sparkles = new THREE.Points(sparkleGeo, sparkleMat);
+        scene.add(sparkles);
+        
+        // --- Simple rotation animation for particles (subtle) ---
+        let time = 0;
+        
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.008;
+            
+            // gently rotate particles and sparkles
+            particles.rotation.y = time * 0.1;
+            sparkles.rotation.x = Math.sin(time * 0.2) * 0.1;
+            sparkles.rotation.y = Math.cos(time * 0.15) * 0.1;
+            
+            // slight color pulse on lights? optional
+            const hue = (Math.sin(time * 0.5) * 0.1 + 0.8);
+            rimLight.intensity = 0.6 + Math.sin(time * 0.7) * 0.2;
+            blueLight.intensity = 0.5 + Math.sin(time * 0.9) * 0.2;
+            
+            controls.update(); // update orbit controls
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // Handle window resize
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Small console log
+        console.log('3D DNA Circuit Loaded | Luben-AI');
+    </script>
+</body>
+</html>

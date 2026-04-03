@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luben-AI | LY-Circuit Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="logo.png" alt="Luben-AI Logo" class="logo-img">
+                </a>
+                <a href="index.html" class="logo-text">
+                    <span>Luben</span>AI
+                </a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="ly-circuit.html" class="active">LY-Circuit</a></li>
+                <li><a href="research.html">Research</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="ly_circuit_gold_crimson.html">3D DNA Core</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="analyzer-section">
+        <div class="analyzer-wrapper">
+            <div class="glass-card">
+                <h3><i class="fas fa-user-md"></i> Patient Data</h3>
+                <div class="input-group">
+                    <label><i class="fas fa-tint"></i> Glucose (mg/dL)</label>
+                    <input type="number" id="glucose" value="180" step="5">
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-syringe"></i> Insulin (µU/mL)</label>
+                    <input type="number" id="insulin" value="100" step="5">
+                </div>
+                <div class="input-row">
+                    <div class="input-group half">
+                        <label><i class="fas fa-weight-scale"></i> BMI</label>
+                        <input type="number" id="bmi" value="30" step="1">
+                    </div>
+                    <div class="input-group half">
+                        <label><i class="fas fa-calendar"></i> Age</label>
+                        <input type="number" id="age" value="50" step="1">
+                    </div>
+                </div>
+                <button class="analyze-btn" onclick="analyze()">
+                    <i class="fas fa-robot"></i> Analyze with Luben-AI
+                </button>
+            </div>
+            <div class="result-card" id="resultCard">
+                <h3><i class="fas fa-chart-line"></i> Prediction Result</h3>
+                <div id="resultContent" style="text-align:center; padding:2rem; color:gray;">
+                    <i class="fas fa-microchip" style="font-size:3rem; margin-bottom:1rem; display:block;"></i>
+                    Enter patient data and click Analyze
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="info-grid">
+            <div class="info-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Scientific Basis</h3>
+                <p><strong>HOMA-IR</strong> quantifies insulin resistance. Values > 3.0 indicate significant resistance. LY-Circuit activates when HOMA‑IR > 3.0 AND glucose > 140 mg/dL.</p>
+                <p><strong>Hill Equation</strong>: Vmax=100, EC50=180, n=4.</p>
+                <p>Matthews et al., Diabetologia 1985; LEADER trial.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-table"></i>
+                <h3>Comparison with GLP‑1 Agonists</h3>
+                <table style="width:100%; border-collapse:collapse;">
+                    <tr style="border-bottom:1px solid #ddd;"><th>Drug</th><th>HbA1c Reduction</th><th>Source</th></tr>
+                    <tr><td>Metformin</td><td>1.5%</td><td>Diabetes Care</td></tr>
+                    <tr><td>Liraglutide (1.2 mg)</td><td>1.2%</td><td>LEADER trial</td></tr>
+                    <tr><td>Semaglutide (1 mg)</td><td>1.5%</td><td>SUSTAIN trial</td></tr>
+                    <tr><td><strong>LY-Circuit (predicted)</strong></td><td><strong>2.0‑2.5%</strong></td><td>In‑silico estimation</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Luben-AI | Researcher: Lubanah Younes</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5002/api/predict';
+
+        async function analyze() {
+            const glucose = document.getElementById('glucose').value;
+            const insulin = document.getElementById('insulin').value;
+            const bmi = document.getElementById('bmi').value;
+            const age = document.getElementById('age').value;
+            const resultDiv = document.getElementById('resultContent');
+            resultDiv.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Analyzing...';
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ glucose, insulin, bmi, age })
+                });
+                const data = await res.json();
+                resultDiv.innerHTML = `
+                    <div class="result-item"><span>HOMA-IR:</span><span class="result-value">${data.homa_ir}</span></div>
+                    <div class="result-item"><span>Response:</span><span class="result-value">${data.response}%</span></div>
+                    <div class="result-item"><span>Treatment:</span><span>${data.treatment}</span></div>
+                    ${data.dose > 0 ? `<div class="result-item"><span>Optimal Dose:</span><span>${data.dose}x</span></div>` : ''}
+                    <div class="result-status ${data.response > 0 ? 'active' : ''}">LY-Circuit ${data.response > 0 ? 'ACTIVE' : 'INACTIVE'}</div>
+                `;
+            } catch(e) {
+                resultDiv.innerHTML = '<div class="error">Server not running. Start backend with: python backend/app_test.py</div>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luben-AI | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="logo.png" alt="Luben-AI Logo" class="logo-img">
+                </a>
+                <a href="index.html" class="logo-text">
+                    <span>Luben</span>AI
+                </a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="ly-circuit.html">LY-Circuit</a></li>
+                <li><a href="research.html">Research</a></li>
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="ly_circuit_gold_crimson.html" target="_blank">3D DNA Core</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+            <p>Key performance indicators and visualizations</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-number">73.2%</div>
+                <div class="metric-label">Predicted Efficacy</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-number">98%</div>
+                <div class="metric-label">Safety Score</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-number">1.7%</div>
+                <div class="metric-label">Population Responders</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-number">6 mo</div>
+                <div class="metric-label">Dose Duration</div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>Dose-Response Curve (Hill Equation)</h3>
+            <canvas id="responseChart" width="400" height="200" style="max-width:100%; height:auto;"></canvas>
+        </div>
+
+        <div class="info-card">
+            <h3>Activation Criteria (AND Gate)</h3>
+            <ul style="margin-top:1rem;">
+                <li><i class="fas fa-check-circle" style="color:#9C27B0;"></i> Glucose > 140 mg/dL</li>
+                <li><i class="fas fa-check-circle" style="color:#1E88E5;"></i> HOMA-IR > 3.0</li>
+                <li><i class="fas fa-microchip"></i> Both conditions must be true simultaneously</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <p>Luben-AI | Researcher: Lubanah Younes</p>
+    </footer>
+
+    <script>
+        function hillResponse(g, vmax=100, ec50=180, hill=4) {
+            return vmax * Math.pow(g, hill) / (Math.pow(ec50, hill) + Math.pow(g, hill));
+        }
+        const glucoseVals = [], responseVals = [];
+        for (let g = 70; g <= 300; g += 5) {
+            glucoseVals.push(g);
+            responseVals.push(hillResponse(g));
+        }
+        const ctx = document.getElementById('responseChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: glucoseVals,
+                datasets: [{
+                    label: 'Therapeutic Response (%)',
+                    data: responseVals,
+                    borderColor: '#9C27B0',
+                    backgroundColor: 'rgba(156,39,176,0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    x: { title: { display: true, text: 'Glucose (mg/dL)', color: '#ccc' }, ticks: { color: '#ccc' } },
+                    y: { title: { display: true, text: 'Response (%)', color: '#ccc' }, min: 0, max: 100, ticks: { color: '#ccc' } }
+                },
+                plugins: { legend: { labels: { color: '#ccc' } } }
+            }
+        });
+    </script>
+</body>
+</html>
