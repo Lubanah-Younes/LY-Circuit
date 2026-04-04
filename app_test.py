@@ -1,9 +1,14 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+import os
+import numpy as np
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='.', static_url_path='')
 CORS(app)
 
+# ============================================================
+# Helper functions (LY-Circuit logic)
+# ============================================================
 def calculate_homa_ir(glucose, insulin):
     """HOMA-IR = (glucose * insulin) / 405"""
     return round((glucose * insulin) / 405, 2)
@@ -14,6 +19,9 @@ def hill_response(glucose, vmax=100, ec50=180, hill=4):
         return 0
     return vmax * (glucose ** hill) / (ec50 ** hill + glucose ** hill)
 
+# ============================================================
+# API endpoint for prediction
+# ============================================================
 @app.route('/api/predict', methods=['POST'])
 def predict():
     data = request.json
@@ -22,15 +30,11 @@ def predict():
     bmi = float(data.get('bmi', 30))
     age = int(data.get('age', 50))
 
-    # 1. Calculate HOMA-IR
     homa_ir = calculate_homa_ir(glucose, insulin)
-    
-    # 2. Activation conditions: glucose > 140 AND HOMA-IR > 3.0 (أكثر انتقائية)
+
     if glucose > 140 and homa_ir > 3.0:
-        # Use Hill equation for response
         response = hill_response(glucose, vmax=100, ec50=180, hill=4)
         response = round(response, 1)
-        # Optimal dose based on response (capped at 1.2x)
         dose = round(min(1.2, response / 100 * 1.2), 2)
         treatment = "YES - LY-Circuit recommended"
         duration = 180
@@ -52,5 +56,25 @@ def predict():
         'age': age
     })
 
+# ============================================================
+# Serve static files (HTML, CSS, JS, images, 3D models)
+# ============================================================
+@app.route('/')
+def index():
+    return send_from_directory('.', 'index.html')
+
+@app.route('/<path:path>')
+def static_files(path):
+    if os.path.exists(path):
+        return send_from_directory('.', path)
+    else:
+        return "File not found", 404
+
+# ============================================================
+# Run the app (with proper port binding for Render)
+# ============================================================
 if __name__ == '__main__':
-    app.run(debug=True, port=5002)
+    # Render provides the PORT environment variable
+    port = int(os.environ.get('PORT', 5002))
+    # Listen on all network interfaces
+    app.run(debug=False, host='0.0.0.0', port=port)
